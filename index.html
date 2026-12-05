@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цветные идиомы</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    max-width: 900px;
+    width: 100%;
+  }
+  h1 {
+    text-align: center;
+    color: #333;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .color-card {
+    border-radius: 12px;
+    padding: 20px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.2em;
+    user-select: none;
+  }
+  .color-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+  }
+  .pink   { background: #e91e63; }
+  .red    { background: #f44336; }
+  .blue   { background: #2196f3; }
+  .green  { background: #4caf50; }
+  .yellow { background: #ffc107; color: #333; }
+  .black  { background: #212121; }
+  .white  { background: #fff; color: #333; border: 2px solid #ccc; }
+  .grey   { background: #757575; }
+
+  /* Панель с идиомами */
+  .idioms-panel {
+    margin-top: 25px;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    display: none;
+  }
+  .idioms-panel.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .panel-title {
+    font-size: 1.4em;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+  }
+  .idiom-item {
+    padding: 10px 0;
+    border-bottom: 1px dashed #eee;
+  }
+  .idiom-item:last-child { border-bottom: none; }
+  .idiom-phrase {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: #222;
+  }
+  .idiom-meaning {
+    color: #666;
+    font-size: 0.95em;
+    margin-top: 3px;
+  }
+  .close-btn {
+    float: right;
+    background: #eee;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 32px;
+  }
+  .close-btn:hover { background: #ddd; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🌈 Цветные идиомы</h1>
+  <p style="text-align:center;color:#666;">Нажмите на цвет, чтобы увидеть идиомы</p>
+
+  <div class="grid">
+    <div class="color-card pink"   data-color="pink">Розовые</div>
+    <div class="color-card red"    data-color="red">Красные</div>
+    <div class="color-card blue"   data-color="blue">Синие</div>
+    <div class="color-card green"  data-color="green">Зелёные</div>
+    <div class="color-card yellow" data-color="yellow">Жёлтые</div>
+    <div class="color-card black"  data-color="black">Чёрные</div>
+    <div class="color-card white"  data-color="white">Белые</div>
+    <div class="color-card grey"   data-color="grey">Серые</div>
+  </div>
+
+  <div class="idioms-panel" id="panel">
+    <button class="close-btn" onclick="closePanel()">×</button>
+    <div class="panel-title" id="panelTitle"></div>
+    <div id="idiomsList"></div>
+  </div>
+</div>
+
+<script>
+  // База данных идиом по цветам
+  const idioms = {
+    pink: {
+      name: "Розовые идиомы",
+      color: "#e91e63",
+      items: [
+        { phrase: "See the world through rose-colored glasses", meaning: "Видеть всё в радужном свете, идеализировать" },
+        { phrase: "Tickled pink", meaning: "Очень довольный, счастливый" },
+        { phrase: "In the pink", meaning: "В отличной форме, здоровый" },
+        { phrase: "Pink slip", meaning: "Уведомление об увольнении" }
+      ]
+    },
+    red: {
+      name: "Красные идиомы",
+      color: "#f44336",
+      items: [
+        { phrase: "Red herring", meaning: "Ложный след, отвлекающий манёвр" },
+        { phrase: "Caught red-handed", meaning: "Пойман с поличным" },
+        { phrase: "Red tape", meaning: "Бюрократия, волокита" },
+        { phrase: "See red", meaning: "Прийти в ярость" }
+      ]
+    },
+    blue: {
+      name: "Синие идиомы",
+      color: "#2196f3",
+      items: [
+        { phrase: "Once in a blue moon", meaning: "Очень редко" },
+        { phrase: "Feeling blue", meaning: "Хандра, грусть" },
+        { phrase: "Out of the blue", meaning: "Как гром среди ясного неба, неожиданно" },
+        { phrase: "Blue-eyed boy", meaning: "Любимчик" }
+      ]
+    },
+    green: {
+      name: "Зелёные идиомы",
+      color: "#4caf50",
+      items: [
+        { phrase: "Green with envy", meaning: "Позеленеть от зависти" },
+        { phrase: "Green thumb", meaning: "Талант к садоводству" },
+        { phrase: "Green light", meaning: "Зелёный свет, разрешение" },
+        { phrase: "Greenhorn", meaning: "Новичок, неопытный человек" }
+      ]
+    },
+    yellow: {
+      name: "Жёлтые идиомы",
+      color: "#ffc107",
+      items: [
+        { phrase: "Yellow-bellied", meaning: "Трусливый" },
+        { phrase: "Yellow journalism", meaning: "Жёлтая пресса" },
+        { phrase: "Yellow flag", meaning: "Сигнал опасности/карантина" }
+      ]
+    },
+    black: {
+      name: "Чёрные идиомы",
+      color: "#212121",
+      items: [
+        { phrase: "Black sheep", meaning: "Белая ворона, паршивая овца" },
+        { phrase: "Black out", meaning: "Потерять сознание; затемнение" },
+        { phrase: "Black market", meaning: "Чёрный рынок" },
+        { phrase: "Paint it black", meaning: "Видеть всё в мрачном свете" }
+      ]
+    },
+    white: {
+      name: "Белые идиомы",
+      color: "#999",
+      items: [
+        { phrase: "White lie", meaning: "Невинная ложь во спасение" },
+        { phrase: "White elephant", meaning: "Обременительное имущество" },
+        { phrase: "White as a sheet", meaning: "Белый как полотно (от страха)" },
+        { phrase: "Raise the white flag", meaning: "Сдаться" }
+      ]
+    },
+    grey: {
+      name: "Серые идиомы",
+      color: "#757575",
+      items: [
+        { phrase: "Grey area", meaning: "Спорная, неоднозначная зона" },
+        { phrase: "Grey matter", meaning: "Серое вещество, мозги" },
+        { phrase: "Grey eminence", meaning: "Серый кардинал" }
+      ]
+    }
+  };
+
+  const panel = document.getElementById('panel');
+  const panelTitle = document.getElementById('panelTitle');
+  const idiomsList = document.getElementById('idiomsList');
+
+  document.querySelectorAll('.color-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const key = card.dataset.color;
+      const data = idioms[key];
+      if (!data) return;
+
+      panelTitle.textContent = data.name;
+      panelTitle.style.color = data.color;
+      idiomsList.innerHTML = data.items.map(item => `
+        <div class="idiom-item">
+          <div class="idiom-phrase">${item.phrase}</div>
+          <div class="idiom-meaning">${item.meaning}</div>
+        </div>
+      `).join('');
+
+      panel.classList.add('active');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+
+  function closePanel() {
+    panel.classList.remove('active');
+  }
+</script>
+</body>
+</html>
