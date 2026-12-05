@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цветные идиомы</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    max-width: 900px;
+    width: 100%;
+  }
+  h1 {
+    text-align: center;
+    color: #333;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .color-card {
+    border-radius: 12px;
+    padding: 18px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.15em;
+    user-select: none;
+  }
+  .color-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+  }
+  .pink   { background: #e91e63; }
+  .red    { background: #f44336; }
+  .blue   { background: #2196f3; }
+  .green  { background: #4caf50; }
+  .yellow { background: #ffc107; color: #333; }
+  .black  { background: #212121; }
+  .white  { background: #fff; color: #333; border: 2px solid #ccc; }
+  .grey   { background: #757575; }
+
+  .idioms-panel {
+    margin-top: 25px;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    display: none;
+  }
+  .idioms-panel.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .panel-title {
+    font-size: 1.4em;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+  }
+  .idiom-item {
+    padding: 10px 0;
+    border-bottom: 1px dashed #eee;
+  }
+  .idiom-item:last-child { border-bottom: none; }
+  .idiom-phrase {
+    font-weight: bold;
+    font-size: 1.1em;
+    color: #222;
+  }
+  .idiom-meaning {
+    color: #666;
+    font-size: 0.95em;
+    margin-top: 3px;
+  }
+  .close-btn {
+    float: right;
+    background: #eee;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 32px;
+  }
+  .close-btn:hover { background: #ddd; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🌈 Цветные идиомы</h1>
+  <p style="text-align:center;color:#666;">Нажмите на цвет, чтобы увидеть идиомы</p>
+
+  <div class="grid">
+    <div class="color-card white"  data-color="white">Белые</div>
+    <div class="color-card red"    data-color="red">Красные</div>
+    <div class="color-card black"  data-color="black">Чёрные</div>
+    <div class="color-card blue"   data-color="blue">Синие</div>
+    <div class="color-card green"  data-color="green">Зелёные</div>
+    <div class="color-card grey"   data-color="grey">Серые</div>
+    <div class="color-card pink"   data-color="pink">Розовые</div>
+    <div class="color-card yellow" data-color="yellow">Жёлтые</div>
+  </div>
+
+  <div class="idioms-panel" id="panel">
+    <button class="close-btn" onclick="closePanel()">×</button>
+    <div class="panel-title" id="panelTitle"></div>
+    <div id="idiomsList"></div>
+  </div>
+</div>
+
+<script>
+  const idioms = {
+    white: {
+      name: "Белые идиомы",
+      color: "#999",
+      items: [
+        { phrase: "as white as a ghost", meaning: "очень бледный из-за страха, шока или болезни" },
+        { phrase: "put down in black and white", meaning: "излагать мысли предельно ясно и чётко" },
+        { phrase: "raise a white flag", meaning: "показать, что вы потерпели поражение и хотите сдаться" },
+        { phrase: "white elephant", meaning: "бесполезная вещь, содержание которой зачастую требует расходов" },
+        { phrase: "white lie", meaning: "безобидная или небольшая ложь, сказанная из вежливости или чтобы не задеть чьи-то чувства" },
+        { phrase: "white sale", meaning: "продажа товаров по сниженной цене" },
+        { phrase: "white-tie event", meaning: "мероприятие, требующее от гостей соблюдения строгого дресс-кода" },
+        { phrase: "whitewash (something)", meaning: "скрывать или приукрашивать недостатки, ошибки или проступки" },
+        { phrase: "white-haired boy", meaning: "любимчик" }
+      ]
+    },
+    red: {
+      name: "Красные идиомы",
+      color: "#f44336",
+      items: [
+        { phrase: "as red as a cherry", meaning: "ярко-красный" },
+        { phrase: "catch (someone) red-handed", meaning: "поймать кого-то в середине плохого дела" },
+        { phrase: "ears are red", meaning: "чьи-то уши красные от смущения" },
+        { phrase: "in the red", meaning: "быть в долгах, быть убыточным" },
+        { phrase: "like waving a red flag in front of a bull", meaning: "делать что-то, что определённо кого-то разозлит или расстроит" },
+        { phrase: "out of the red", meaning: "вне долга" },
+        { phrase: "paint the town red", meaning: "пойти куда-нибудь, повеселиться и хорошо провести время" },
+        { phrase: "red carpet treatment", meaning: "получать особое или царское отношение" },
+        { phrase: "red-eye", meaning: "авиарейс, который вылетает поздно ночью и прибывает рано утром" },
+        { phrase: "a red flag", meaning: "сигнал, что что-то работает неправильно" },
+        { phrase: "red herring", meaning: "неважный вопрос, отвлекающий внимание от основной темы" },
+        { phrase: "red-hot", meaning: "очень популярный, вызывающий большой ажиотаж или спрос" },
+        { phrase: "red-letter", meaning: "день, запомнившийся благодаря какому-то важному событию" },
+        { phrase: "red tape", meaning: "чрезмерные формальности в служебных делах" },
+        { phrase: "see red", meaning: "стать очень злым" }
+      ]
+    },
+    black: {
+      name: "Чёрные идиомы",
+      color: "#212121",
+      items: [
+        { phrase: "black and blue", meaning: "ушибленный" },
+        { phrase: "black sheep", meaning: "неудачный или «не вписывающийся» участник группы" },
+        { phrase: "as black as night", meaning: "очень чёрный" },
+        { phrase: "black eye", meaning: "синяк возле глаза, из-за которого глаз выглядит подбитым" },
+        { phrase: "black market", meaning: "место, где товары или деньги незаконно покупаются и продаются" },
+        { phrase: "blacklist", meaning: "исключить кого-либо из круга общения" },
+        { phrase: "in (someone's) black books", meaning: "быть в немилости у кого-либо" }
+      ]
+    },
+    blue: {
+      name: "Синие идиомы",
+      color: "#2196f3",
+      items: [
+        { phrase: "blue blood", meaning: "кровь знатного, богатого или аристократического рода" },
+        { phrase: "blue in the face", meaning: "быть очень сердитым или расстроенным" },
+        { phrase: "blue-ribbon", meaning: "обладающий превосходным качеством или выдающимися достоинствами; лучший в своей группе" },
+        { phrase: "get the blues", meaning: "стать грустным или подавленным" },
+        { phrase: "out of the blue", meaning: "без всякого предупреждения, внезапно" },
+        { phrase: "talk a blue streak", meaning: "говорить очень много и очень быстро" },
+        { phrase: "talk until one is blue in the face", meaning: "говорить до изнеможения" }
+      ]
+    },
+    green: {
+      name: "Зелёные идиомы",
+      color: "#4caf50",
+      items: [
+        { phrase: "give the green light", meaning: "дать кому-либо разрешение приступить к реализации проекта" },
+        { phrase: "grass is always greener on the other side (of the fence)", meaning: "место или ситуация, которые находятся далеко или чем-то отличаются, кажутся лучше, чем то, в чём человек оказывается в данный момент" },
+        { phrase: "green", meaning: "быть неопытным или незрелым" },
+        { phrase: "green around the gills", meaning: "выглядеть больным" },
+        { phrase: "green belt", meaning: "местность с полями и деревьями вокруг города" },
+        { phrase: "green-eyed monster", meaning: "завистливый человек" },
+        { phrase: "green thumb", meaning: "талант к садоводству, умение выращивать растения" },
+        { phrase: "greenhorn", meaning: "неподготовленный, неопытный или наивный человек" }
+      ]
+    },
+    grey: {
+      name: "Серые идиомы",
+      color: "#757575",
+      items: [
+        { phrase: "get gray hair", meaning: "поседеть от стресса" },
+        { phrase: "a gray area", meaning: "нечто среднее, не относящееся ни к одной из двух крайних категорий" },
+        { phrase: "gray matter", meaning: "мозги, интеллект" }
+      ]
+    },
+    pink: {
+      name: "Розовые идиомы",
+      color: "#e91e63",
+      items: [
+        { phrase: "in the pink", meaning: "в очень хорошем здравии" },
+        { phrase: "pink slip", meaning: "уведомление об увольнении с работы" },
+        { phrase: "see pink elephants", meaning: "видеть несуществующие вещи" },
+        { phrase: "see the world through rose-colored glasses", meaning: "видеть в чём-либо только хорошее" },
+        { phrase: "tickled pink", meaning: "быть очень довольным кем-либо или чем-либо" }
+      ]
+    },
+    yellow: {
+      name: "Жёлтые идиомы",
+      color: "#ffc107",
+      items: [
+        { phrase: "have a yellow streak", meaning: "быть трусом" },
+        { phrase: "yellow-bellied", meaning: "чрезвычайно трусливый" },
+        { phrase: "yellow press", meaning: "издания, которым нельзя верить" }
+      ]
+    }
+  };
+
+  const panel = document.getElementById('panel');
+  const panelTitle = document.getElementById('panelTitle');
+  const idiomsList = document.getElementById('idiomsList');
+
+  document.querySelectorAll('.color-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const key = card.dataset.color;
+      const data = idioms[key];
+      if (!data) return;
+
+      panelTitle.textContent = data.name;
+      panelTitle.style.color = data.color;
+      idiomsList.innerHTML = data.items.map(item => `
+        <div class="idiom-item">
+          <div class="idiom-phrase">${item.phrase}</div>
+          <div class="idiom-meaning">${item.meaning}</div>
+        </div>
+      `).join('');
+
+      panel.classList.add('active');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+
+  function closePanel() {
+    panel.classList.remove('active');
+  }
+</script>
+</body>
+</html>
